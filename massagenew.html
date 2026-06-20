@@ -1,0 +1,381 @@
+<div>massagenews</div>
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📰 แอปพลิเคชันข่าวสารออนไลน์</title>
+    <style>
+        /* CSS ดั้งเดิม 100% การันตีเปิดบนมือถือแล้วไม่พัง ไม่ซ้อนกัน */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, 'Helvetica Neue', Arial, sans-serif;
+        }
+        body {
+            background-color: #f1f5f9;
+            color: #334155;
+            padding-bottom: 50px;
+        }
+        
+        /* แถบหัวเว็บปรับปรุงเพื่อมือถือ */
+        header {
+            background-color: #2563eb;
+            color: white;
+            padding: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .header-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        header h2 {
+            font-size: 18px;
+            white-space: nowrap;
+        }
+        .btn-add {
+            background-color: #22c55e;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+        .btn-add:hover { background-color: #16a34a; }
+        
+        main {
+            max-width: 1100px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        /* กล่องฟอร์มเขียนข่าว */
+        .form-section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+            border: 1px solid #e2e8f0;
+        }
+        .form-header {
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #475569;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: #2563eb;
+        }
+        .form-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .btn-cancel {
+            background-color: #e2e8f0;
+            color: #475569;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-submit {
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* โครงสร้างการ์ดข่าวสารปรับตามหน้าจอมือถืออัตโนมัติ */
+        .news-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        /* ถ้าเปิดบนคอมพิวเตอร์หน้าจอใหญ่ จะแบ่งเป็น 2-3 คอลัมน์ */
+        @media (min-width: 640px) {
+            .news-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (min-width: 1024px) {
+            .news-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        .news-card {
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+        }
+        .image-container {
+            height: 180px;
+            background-color: #cbd5e1;
+            position: relative;
+        }
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        .badge-world { background-color: #2563eb; }
+        .badge-user { background-color: #16a34a; }
+        
+        .card-content {
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+        .card-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            height: 44px;
+            line-height: 22px;
+        }
+        .card-desc {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 15px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            flex-grow: 1;
+            line-height: 18px;
+        }
+        .card-footer {
+            border-top: 1px solid #f1f5f9;
+            padding-top: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+        .btn-view {
+            color: #2563eb;
+            background: none;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .btn-delete {
+            color: #ef4444;
+            background-color: #fef2f2;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-right: 5px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <h2>📰 ระบบจัดการข่าว</h2>
+            <button type="button" class="btn-add" onclick="toggleForm()">➕ เขียนข่าวใหม่</button>
+        </div>
+    </header>
+
+    <main>
+        <section id="post-form-section" class="form-section" style="display: none;">
+            <div class="form-header">
+                <h3>✍️ สร้างข่าวสารของคุณเอง</h3>
+                <strong style="cursor: pointer; color: #94a3b8; font-size: 22px; padding: 0 5px;" onclick="toggleForm()">✕</strong>
+            </div>
+            
+            <form id="news-form" onsubmit="saveNews(event)">
+                <div class="form-group">
+                    <label>หัวข้อข่าว *</label>
+                    <input type="text" id="news-title" placeholder="พิมพ์หัวข้อข่าวที่นี่..." required>
+                </div>
+                <div class="form-group">
+                    <label>รายละเอียดข่าว *</label>
+                    <textarea id="news-desc" rows="4" placeholder="พิมพ์เนื้อหาข่าวอย่างละเอียด..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>ลิงก์รูปภาพประกอบ (เว้นว่างไว้ได้)</label>
+                    <input type="url" id="news-image" placeholder="https://images.unsplash.com/...">
+                </div>
+                <div class="form-buttons">
+                    <button type="button" class="btn-cancel" onclick="toggleForm()">ยกเลิก</button>
+                    <button type="submit" class="btn-submit">🚀 โพสต์ข่าวสาร</button>
+                </div>
+            </form>
+        </section>
+
+        <div id="news-grid" class="news-grid"></div>
+    </main>
+
+    <script>
+        // ข้อมูลจำลองข่าวในแอป
+        let newsDatabase = [
+            {
+                id: 1,
+                title: "เปิดตัวเทคโนโลยีปัญญาประดิษฐ์รุ่นใหม่ ขับเคลื่อนอนาคตปี 2026",
+                description: "วงการเทคโนโลยีตื่นตัวหลังมีการเปิดตัวระบบ AI อัจฉริยะรุ่นใหม่ที่ทำงานร่วมกับมนุษย์ได้อย่างลื่นไหลและเข้าใจบริบทภาษาไทยได้อย่างเป็นธรรมชาติ พร้อมเปิดให้บุคคลทั่วไปทดลองใช้งานแล้ววันนี้",
+                thumbnail: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80",
+                category: "TECHNOLOGY",
+                isUserPost: false
+            },
+            {
+                id: 2,
+                title: "อัปเดตเทรนด์การจัดสวนและการแต่งบ้านเพื่อสุขภาพยุคใหม่",
+                description: "ผู้คนเริ่มหันมาให้ความสนใจกับการเพิ่มพื้นที่สีเขียวภายในที่พักอาศัย การเลือกต้นไม้ฟอกอากาศ และการจัดสรรแสงสว่างจากธรรมชาติเพื่อช่วยลดความเครียดจากการทำงานในรูปแบบ Work from Anywhere",
+                thumbnail: "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=600&q=80",
+                category: "LIFESTYLE",
+                isUserPost: false
+            }
+        ];
+
+        // ฟังก์ชัน เปิด/ปิด ฟอร์ม
+        function toggleForm() {
+            const form = document.getElementById('post-form-section');
+            if (form.style.display === 'none') {
+                form.style.display = 'block';
+                form.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                form.style.display = 'none';
+            }
+        }
+
+        // ฟังก์ชันบันทึกข่าว (แก้บั๊กกันหน้าจอรีเฟรชบนระบบมือถือ)
+        function saveNews(event) {
+            event.preventDefault(); 
+
+            const titleValue = document.getElementById('news-title').value.trim();
+            const descValue = document.getElementById('news-desc').value.trim();
+            let imgValue = document.getElementById('news-image').value.trim();
+
+            if (!titleValue || !descValue) {
+                alert('กรุณากรอกข้อมูลให้ครบถ้วนด้วยครับ');
+                return;
+            }
+
+            if (imgValue === "") {
+                imgValue = 'https://images.unsplash.com/photo-1495020689067-958852a6565d?auto=format&fit=crop&w=600&q=80';
+            }
+
+            const newArticle = {
+                id: Date.now(),
+                title: titleValue,
+                description: descValue,
+                thumbnail: imgValue,
+                category: "ข่าวของฉัน",
+                isUserPost: true
+            };
+
+            // บันทึกเข้า Array และรีเซ็ตฟอร์ม
+            newsDatabase.unshift(newArticle);
+            document.getElementById('news-form').reset();
+
+            // ปิดหน้าต่างฟอร์มแล้วแสดงข่าวทันที
+            toggleForm();
+            renderNews();
+        }
+
+        // ฟังก์ชันลบข่าว
+        function deleteNews(id) {
+            if (confirm('คุณต้องการลบข่าวสารนี้ใช่หรือไม่?')) {
+                newsDatabase = newsDatabase.filter(item => item.id !== id);
+                renderNews();
+            }
+        }
+
+        // ฟังก์ชันแสดงผลการ์ดข่าวสารทั้งหมด
+        function renderNews() {
+            const grid = document.getElementById('news-grid');
+            grid.innerHTML = ''; 
+
+            newsDatabase.forEach(item => {
+                const badgeClass = item.isUserPost ? 'badge-user' : 'badge-world';
+                const deleteBtn = item.isUserPost ? `<button class="btn-delete" onclick="deleteNews(${item.id})">🗑️ ลบ</button>` : '';
+
+                const cardHTML = `
+                    <div class="news-card">
+                        <div class="image-container">
+                            <img src="${item.thumbnail}" alt="News Image" onerror="this.src='https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=600&q=80'">
+                            <span class="badge ${badgeClass}">${item.category}</span>
+                        </div>
+                        <div class="card-content">
+                            <div class="card-title">${item.title}</div>
+                            <div class="card-desc">${item.description}</div>
+                            <div class="card-footer">
+                                <span>📅 วันนี้</span>
+                                <div>
+                                    ${deleteBtn}
+                                    <button class="btn-view" onclick="alert('${item.title.replace(/'/g, "\\'")}\\n\\n${item.description.replace(/'/g, "\\'")}')">อ่านข่าว ➔</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.insertAdjacentHTML('beforeend', cardHTML);
+            });
+        }
+
+        // เปิดเว็บมาปุ๊บให้รันข่าวสารทันที
+        renderNews();
+    </script>
+</body>
+</html>
